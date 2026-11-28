@@ -1,0 +1,64 @@
+# dsh-local-harness
+#
+# 两件事：
+#   1) 引擎管理：扫本地 GGUF、算显存、起停 llama.cpp（左侧栏「本地引擎」面板）
+#   2) 低预算工具通道：小窗口模型只看到 local_tool 一个工具
+#
+# 这里只放"任何机器都成立"的默认值。
+# 引擎二进制、模型目录这类跟机器绑定的东西不写在包里 ——
+# 在面板里配置，存到 ~/.dsh/local-harness-settings.json。
+- insert:
+    - id: local-harness
+      name: 'dsh-local-harness'
+      config:
+        # ── 引擎管理 ────────────────────────────────────────────────
+        engine:
+          # llama-server 监听的端口。DSH 的 provider 要指向
+          # http://127.0.0.1:<port>/v1
+          port: 5000
+
+          # 新加载模型时的默认上下文长度。
+          defaultContext: 16384
+
+          # 默认 KV cache 精度：f16 最快但吃显存；q8_0 省一半；q4_0 最省。
+          kvType: q8_0
+
+        # ── 低预算工具通道 ──────────────────────────────────────────
+        # 注意：ctx.tools.setExecutor 是全局唯一槽位，收窄会影响**所有会话**。
+        # 因此默认名单为空 = 不收窄任何会话；确认要压哪个 provider 再填进来。
+        #
+        # 例：forceNarrowProviders: ['my-local-provider']
+        forceNarrowProviders: []
+
+        # 模型窗口小于这个值就收窄（前提是上面名单非空，或 provider 真上报了窗口）。
+        narrowBelow: 65536
+
+        # provider 未上报窗口时是否按小窗口处理。
+        # 必须保持 false：设成 true 会把所有不上报窗口的 API 会话也压成 1 个工具。
+        assumeNarrowWhenUnknown: false
+
+        # 额外保留给模型直接调用的工具名（不经过 local_tool）。
+        keep: []
+
+        # 状态日志：宿主把插件日志写在自己的终端里，这个文件是唯一观测面。
+        debug: true
+        logFile: "~/.dsh/local-harness.log"
+
+# ── 本地模型模式（agent preset）─────────────────────────────────────
+#
+# 工具面收窄做成 preset，而不是 profile 级插件：只有选了该模式的新会话会挂
+# 载 executor，别的会话完全不受影响（ctx.tools.setExecutor 是全局槽，
+# 从 profile 级插件装它会把所有会话都压成 1 个工具）。
+- insert:
+    - id: preset-local-agent
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: local-agent
+        name: 本地模型（低预算工具面）
+        description: 工具面收窄成单个分派工具，其余工具通过它调用。适合小窗口本地模型。
+        order: 20
+        plugins:
+          - id: local-harness-executor
+            name: 'dsh-local-harness/executor'
+            config:
+              keep: []

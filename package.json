@@ -1,0 +1,68 @@
+{
+  "name": "dsh-local-harness",
+  "version": "0.3.1",
+  "description": "Local GGUF models as agents inside DSH: llama.cpp engine management (scan GGUF, VRAM budget, load/unload) plus a request proxy that makes small local models usable (image translation, context squeeze, degenerate-reply pruning, tool-loop guard)",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "llama.cpp",
+    "llama-server",
+    "gguf",
+    "local-llm",
+    "local-model",
+    "agent",
+    "cuda",
+    "vulkan",
+    "openai-compatible"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./executor": "./executor.js"
+  },
+  "files": [
+    "README.md",
+    "SETUP.md",
+    "CHANGELOG.md",
+    "KNOWN-ISSUES.md",
+    "index.js",
+    "client.js",
+    "engine.js",
+    "routes.js",
+    "proxy.js",
+    "compress.js",
+    "executor.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "test/",
+    "tools/",
+    "benchmarks/",
+    "models.json"
+  ],
+  "scripts": {
+    "test": "node --test test/compress.test.js test/proxy.test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

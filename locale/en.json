@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local-model low-budget channel",
+    "description": "Narrows each agent's tool surface to a single dispatch tool so a small local model's context window can hold DSH's prompt."
+  }
+}
